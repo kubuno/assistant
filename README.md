@@ -30,9 +30,10 @@ Assistant is a module for [Kubuno](https://github.com/kubuno/core), the self-hos
 - 🛠️ **Tool calling** - when tools are enabled, an agent can chain several tool rounds within a single answer (bounded by an administrator), so it can look things up and act before replying.
 - 🗂️ **Conversations, folders & organization** - pin, rename, archive, drag-and-drop reordering, and project folders to group related conversations. Every conversation is addressable by URL (`/assistant/#conversation/<id>`), so direct links and the browser Back button just work.
 - 📝 **Rich answers** - assistant replies are rendered as full Markdown (headings, links, styled quotes, code blocks).
-- 🔄 **Delta sync (local-first)** - `GET /conversations/delta`, `/folders/delta` and `/agents/delta` expose owner-scoped change feeds (monotonic `change_seq`, tombstones for deletions, pagination), and creation endpoints accept client-minted UUIDs, so an offline-capable client can replay its local changes and pull only what changed since its last cursor.
+- 🔄 **Delta sync (local-first)** - `GET /conversations/delta`, `/folders/delta` and `/agents/delta` expose owner-scoped change feeds (monotonic `change_seq`, tombstones for deletions, pagination), and creation endpoints accept client-minted UUIDs, so an offline-capable client can replay its local changes and pull only what changed since its last cursor - identically on every database engine.
 - 🛎️ **Right-rail mini-panel** - your conversations follow you across the shell, so you can pick one up from any module without leaving where you are.
 - 🎛️ **Administrable by policy** - an administrator can forbid remote engines entirely (nothing then leaves the server), restrict the usable models to an allow-list, disable custom agents, cap message and response length, bound the replayed history window, toggle tool calling, and set a retention window after which idle conversations are pruned.
+- 🗃️ **Your choice of database** - runs on PostgreSQL, MySQL/MariaDB or SQLite: a single build connects to whichever engine the instance is configured with, and SQLite makes a self-contained, server-less install possible.
 - 👤 **Per-user settings** - each user tunes the assistant to their own preferences.
 
 ## 🏗️ Architecture
@@ -40,7 +41,7 @@ Assistant is a module for [Kubuno](https://github.com/kubuno/core), the self-hos
 Like every Kubuno app, Assistant is an **independent process**, not a library linked into the core. It registers with the [core](https://github.com/kubuno/core) at startup; the core then proxies its routes (`/api/v1/assistant/*`), distributes platform events to it, serves its runtime-loaded React frontend bundle and manages its lifecycle.
 
 - **Port** - the backend listens on `127.0.0.1:3107` and is reached only through the core's reverse proxy.
-- **Server** - `server/`: Axum + SQLx over PostgreSQL, confined to the `assistant` schema; migrations in `server/migrations/`.
+- **Server** - `server/`: Axum + SQLx through the shared `kubuno-db` layer (PostgreSQL, MySQL/MariaDB or SQLite, chosen at run time), confined to its own `assistant` namespace; migrations in `server/migrations/`.
 - **Web** - `web/`: a React 19 bundle built to `entry.js` + `entry.css`, consuming `@kubuno/sdk`, `@ui` (`@kubuno/ui`) and `@kubuno/drive`. At runtime those specifiers are `external` and resolved by the host's import map to its single shared instances; the npm packages are used only for building and type-checking.
 - **Mobile** - `mobile/`: reserved for the mobile apps (see `mobile/README.md`).
 - **Trust boundary** - proxied requests are authenticated from a signed `X-Kubuno-Auth` token minted by the core (see `kubuno-modauth`), never from plain `X-Kubuno-User-*` headers.
@@ -59,7 +60,7 @@ sudo systemctl restart kubuno     # the core loads the module on (re)start
 
 ## 🛠️ Build & development
 
-**Requirements:** Rust ≥ 1.82, Node.js ≥ 24, PostgreSQL 16. No `kubuno/core` checkout is needed - shared Rust crates come from tagged git dependencies, and the `@kubuno/*` frontend libraries from the public npm scope.
+**Requirements:** Rust ≥ 1.82, Node.js ≥ 24, a database - PostgreSQL 16, MySQL/MariaDB or SQLite. No `kubuno/core` checkout is needed - shared Rust crates come from tagged git dependencies, and the `@kubuno/*` frontend libraries from the public npm scope.
 
 ```bash
 cd server && cargo build --release        # → server/target/release/kubuno-assistant
@@ -78,7 +79,7 @@ bash ../_tools/deploy_local.sh assistant --frontend  # frontend only (fastest)
 
 ## 📦 Tech stack
 
-Rust 2021 · Axum 0.7 · Tokio · SQLx 0.8 (PostgreSQL 16, schema `assistant`) · an MCP client for tool calls - React 19 · TypeScript · Vite · Tailwind CSS v4 · Zustand · React Query, on the shared `@kubuno/sdk`, `@ui` and `@kubuno/drive` surfaces.
+Rust 2021 · Axum 0.7 · Tokio · SQLx 0.9 via `kubuno-db` (PostgreSQL 16 · MySQL/MariaDB · SQLite) · an MCP client for tool calls - React 19 · TypeScript · Vite · Tailwind CSS v4 · Zustand · React Query, on the shared `@kubuno/sdk`, `@ui` and `@kubuno/drive` surfaces.
 
 ## 🤝 Contributing
 
