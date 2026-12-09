@@ -77,6 +77,10 @@ bash ../_tools/deploy_local.sh assistant             # backend + frontend
 bash ../_tools/deploy_local.sh assistant --frontend  # frontend only (fastest)
 ```
 
+### Visual Studio
+
+The repository is a Visual Studio Community solution: open `Kubuno.Assistant.slnx` to get the Rust server (`server/Kubuno.Assistant.Server.rsproj`) and the web frontend (`web/Kubuno.Assistant.Web.esproj`) side by side, the server depending on the web build. The Kubuno Visual Studio extension (`vskubuno`) provides the Rust project system and tooling; the command-line builds above work the same without it.
+
 ## 📦 Tech stack
 
 Rust 2021 · Axum 0.7 · Tokio · SQLx 0.9 via `kubuno-db` (PostgreSQL 16 · MySQL/MariaDB · SQLite) · an MCP client for tool calls - React 19 · TypeScript · Vite · Tailwind CSS v4 · Zustand · React Query, on the shared `@kubuno/sdk`, `@ui` and `@kubuno/drive` surfaces.
