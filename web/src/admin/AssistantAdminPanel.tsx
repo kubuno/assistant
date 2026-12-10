@@ -154,8 +154,10 @@ function ProvidersSection() {
   const [loading,   setLoading]   = useState(true)
   const [forbidden, setForbidden] = useState(false)
   const [error,     setError]     = useState<string | null>(null)
+  const [demo,      setDemo]      = useState(false)
 
   useEffect(() => {
+    assistantApi.getInfo().then(i => setDemo(i.demo === true)).catch(() => {})
     assistantApi.listProviders()
       .then(setProviders)
       .catch((e: { response?: { status?: number } }) => {
@@ -171,6 +173,15 @@ function ProvidersSection() {
   }
 
   if (loading) return null
+  if (demo) {
+    return (
+      <div className="rounded-xl border border-primary/30 bg-primary/5 px-5 py-4 text-sm text-text-secondary">
+        {t('assistant_demo_providers', {
+          defaultValue: 'Disabled in the demo: no external AI provider can be configured. The assistant only uses the engine hosted on this server.',
+        })}
+      </div>
+    )
+  }
   if (forbidden) {
     return (
       <div className="rounded-xl border border-border px-5 py-6 text-sm text-text-tertiary">

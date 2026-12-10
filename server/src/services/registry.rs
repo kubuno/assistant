@@ -104,7 +104,9 @@ impl ProviderSet {
         let row_of = |name: &str| rows.iter().find(|r| r.provider == name);
 
         // ── Local engine ────────────────────────────────────────────────────
-        let local = row_of("ollama");
+        // Demo: the engine address comes from the deploy config only, never
+        // from a stored row (which could point anywhere).
+        let local = row_of("ollama").filter(|_| !settings.demo_mode);
         let local_url = local
             .map(|r| or_static(&r.base_url, &settings.ollama.url))
             .unwrap_or(&settings.ollama.url);

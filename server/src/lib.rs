@@ -4,6 +4,7 @@
 pub const SCHEMA: &str = "assistant";
 
 pub mod config;
+pub mod demo;
 pub mod errors;
 pub mod handlers;
 pub mod middleware;

@@ -24,10 +24,16 @@ impl AppState {
     /// callers never hold it across `.await`. A poisoned lock yields the compiled
     /// defaults rather than a panic: losing a value must not take the module down.
     pub fn instance(&self) -> InstanceConfig {
-        self.instance
+        let mut cfg = self
+            .instance
             .read()
             .map(|c| c.clone())
-            .unwrap_or_default()
+            .unwrap_or_default();
+        if self.settings.demo_mode {
+            // Demo: no remote provider, whatever the administrator set.
+            cfg.allow_cloud_providers = false;
+        }
+        cfg
     }
 
     /// Snapshot of the live provider set. Cheap: four reference-counted handles.

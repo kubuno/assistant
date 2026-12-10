@@ -38,7 +38,12 @@ pub fn build(state: AppState) -> Router {
         .route("/conversations/:id/messages/:mid", axum::routing::delete(messages::delete_message))
         // Execute a single tool (after user confirmation of a `confirm` tool)
         .route("/tools/call", post(tools::call_tool))
-        .with_state(state.clone());
+        // Module info for the web UI (demo flag).
+        .route("/settings/info", get(|axum::extract::State(s): axum::extract::State<AppState>| async move {
+            axum::Json(serde_json::json!({ "module": "assistant", "demo": s.settings.demo_mode }))
+        }))
+        .with_state(state.clone())
+        .layer(axum::middleware::from_fn_with_state(state.clone(), crate::demo::demo_guard));
 
     let health = Router::new()
         .route("/health", get(health_handler))

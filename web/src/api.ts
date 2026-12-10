@@ -154,6 +154,10 @@ export const assistantApi = {
   listModels: () =>
     apiClient.get<ModelInfo[]>('/assistant/models').then(r => r.data),
 
+  // Module info (demo flag)
+  getInfo: () =>
+    apiClient.get<{ module: string; demo?: boolean }>('/assistant/settings/info').then(r => r.data),
+
   // Provider settings
   listProviders: () =>
     apiClient.get<ProviderConfig[]>('/assistant/settings/providers').then(r => r.data),

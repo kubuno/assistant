@@ -9,6 +9,10 @@ number at release time, and CI publishes that section as the GitHub Release note
 
 ## [Unreleased]
 
+### Added
+
+- **Demo mode** (`KUBUNO_DEMO_MODE=1`, set by the core on a public demo). No external AI provider can be used or configured: provider settings changes are refused with HTTP 403 ("Disabled in the demo"), remote providers are never built, and the local engine address comes from the deploy configuration only. The admin screen explains why.
+
 ## [0.1.9] - 2026-12-10
 
 ### Changed
